@@ -1,3 +1,4 @@
+import { apiFetch } from '../runtime';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   Database, Folder, Settings, Zap, FileText, 
@@ -93,7 +94,7 @@ const UncertaintyAnalysis: React.FC<UncertaintyAnalysisProps> = ({ files }) => {
     };
 
     try {
-      const res = await fetch('/plot-uncertainty', {
+      const res = await apiFetch('/plot-uncertainty', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

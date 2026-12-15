@@ -1,3 +1,4 @@
+import { getGeminiApiKey } from '../runtime';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { 
@@ -631,7 +632,7 @@ const StructuringStudio: React.FC<StructuringStudioProps> = ({ selectedFile, set
     setIsProcessing(true);
     setJsonError(null);
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+      const ai = new GoogleGenAI({ apiKey: getGeminiApiKey() });
       let systemInstruction = DEFAULT_SYSTEM_INSTRUCTION;
       if (activeAgentId === 'Phase Models') systemInstruction = PHASE_MODELS_SYSTEM_INSTRUCTION;
       else if (activeAgentId === 'Liquid') systemInstruction = LIQUID_AGENT_SYSTEM_INSTRUCTION;

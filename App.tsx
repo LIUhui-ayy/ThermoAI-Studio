@@ -24,6 +24,8 @@ import Analysis from './components/Analysis';
 import RightSidebar from './components/RightSidebar';
 import PreviewModal from './components/PreviewModal';
 import FileEditorModal from './components/FileEditorModal';
+import DemoShowcase from './components/DemoShowcase';
+import { IS_DEMO, REPOSITORY_URL, WORKSPACE_STORAGE_KEY } from './runtime';
 
 const INITIAL_FILES: FileNode[] = [
   {
@@ -42,6 +44,8 @@ const INITIAL_FILES: FileNode[] = [
 
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AppTab>(AppTab.LITERATURE);
+  const [showInterface, setShowInterface] = useState(false);
+  const navigate = (tab: AppTab) => { setActiveTab(tab); setShowInterface(false); };
   const [files, setFiles] = useState<FileNode[]>(INITIAL_FILES);
   const [jobs, setJobs] = useState<JobStatus[]>([]);
   const [currentConfig, setCurrentConfig] = useState<ESPEIConfig>(DEFAULT_CONFIG);
@@ -65,7 +69,7 @@ const App: React.FC = () => {
 
   // Load from localStorage on mount
   useEffect(() => {
-    const saved = localStorage.getItem('thermo-ai-files');
+    const saved = localStorage.getItem(WORKSPACE_STORAGE_KEY);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -81,7 +85,7 @@ const App: React.FC = () => {
   // Centralized Sync to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('thermo-ai-files', JSON.stringify(files));
+      localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(files));
     } catch (e) {
       console.warn("localStorage quota exceeded, stripping large binary contents before saving...");
       try {
@@ -95,7 +99,7 @@ const App: React.FC = () => {
             return stripped;
           });
         };
-        localStorage.setItem('thermo-ai-files', JSON.stringify(stripLargeBinaries(files)));
+        localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(stripLargeBinaries(files)));
       } catch (fallbackErr) {
         console.error("Fallback storage save failed", fallbackErr);
       }
@@ -177,13 +181,13 @@ const App: React.FC = () => {
         </div>
         
         <nav className="flex flex-col space-y-6">
-          <NavIcon icon={<FileSearch />} label="Literature Agent" active={activeTab === AppTab.LITERATURE} onClick={() => setActiveTab(AppTab.LITERATURE)} />
-          <NavIcon icon={<Boxes />} label="Structuring Studio" active={activeTab === AppTab.STRUCTURING} onClick={() => setActiveTab(AppTab.STRUCTURING)} />
-          <NavIcon icon={<Settings />} label="Optimization Wizard" active={activeTab === AppTab.WIZARD} onClick={() => setActiveTab(AppTab.WIZARD)} />
-          <NavIcon icon={<Zap />} label="Advanced Optimization" active={activeTab === AppTab.ADVANCED_OPT} onClick={() => setActiveTab(AppTab.ADVANCED_OPT)} />
-          <NavIcon icon={<Target />} label="Uncertainty Analysis" active={activeTab === AppTab.UNCERTAINTY} onClick={() => setActiveTab(AppTab.UNCERTAINTY)} />
-          <NavIcon icon={<Cpu />} label="Compute Monitor" active={activeTab === AppTab.MONITOR} onClick={() => setActiveTab(AppTab.MONITOR)} />
-          <NavIcon icon={<BarChart3 />} label="Analysis & UQ" active={activeTab === AppTab.ANALYSIS} onClick={() => setActiveTab(AppTab.ANALYSIS)} />
+          <NavIcon icon={<FileSearch />} label="Literature Agent" active={activeTab === AppTab.LITERATURE} onClick={() => navigate(AppTab.LITERATURE)} />
+          <NavIcon icon={<Boxes />} label="Structuring Studio" active={activeTab === AppTab.STRUCTURING} onClick={() => navigate(AppTab.STRUCTURING)} />
+          <NavIcon icon={<Settings />} label="Optimization Wizard" active={activeTab === AppTab.WIZARD} onClick={() => navigate(AppTab.WIZARD)} />
+          <NavIcon icon={<Zap />} label="Advanced Optimization" active={activeTab === AppTab.ADVANCED_OPT} onClick={() => navigate(AppTab.ADVANCED_OPT)} />
+          <NavIcon icon={<Target />} label="Uncertainty Analysis" active={activeTab === AppTab.UNCERTAINTY} onClick={() => navigate(AppTab.UNCERTAINTY)} />
+          <NavIcon icon={<Cpu />} label="Compute Monitor" active={activeTab === AppTab.MONITOR} onClick={() => navigate(AppTab.MONITOR)} />
+          <NavIcon icon={<BarChart3 />} label="Analysis & UQ" active={activeTab === AppTab.ANALYSIS} onClick={() => navigate(AppTab.ANALYSIS)} />
         </nav>
       </aside>
 
@@ -200,12 +204,14 @@ const App: React.FC = () => {
                <span>VER: {activeTab === AppTab.LITERATURE ? 'AI-MINING' : 'CALPHAD-OPS'}</span>
              </div>
              <div className="px-3 py-1 bg-black rounded-none text-[10px] text-slate-400 border border-[var(--industrial-border)] font-mono">
-               Engine: <span className="text-emerald-500">Ready</span>
+               Engine: <span className={IS_DEMO ? 'text-amber-400' : 'text-emerald-500'}>{IS_DEMO ? 'Demo / offline' : 'Local mode'}</span>
              </div>
           </div>
         </header>
 
+        {IS_DEMO && <div className="demo-notice" role="note"><span><strong>Frontend demo / 前端演示</strong> · AI extraction and scientific calculations require local deployment. 完整功能需本地部署。</span><div>{showInterface && <button onClick={() => setShowInterface(false)}>Back to overview</button>}<a href={REPOSITORY_URL} target="_blank" rel="noreferrer">GitHub ↗</a></div></div>}
         <section className="flex-1 overflow-auto relative">
+          {IS_DEMO && !showInterface ? <DemoShowcase tab={activeTab} onExplore={() => setShowInterface(true)} /> : <>
           <div className={activeTab === AppTab.LITERATURE ? 'h-full block' : 'hidden'}>
             <LiteratureAgent setFiles={setFiles} state={literatureState} setState={setLiteratureState} />
           </div>
@@ -227,17 +233,18 @@ const App: React.FC = () => {
           <div className={activeTab === AppTab.ANALYSIS ? 'h-full block' : 'hidden'}>
             <Analysis files={files} />
           </div>
+          </>}
         </section>
       </main>
 
-      <RightSidebar 
+      {(!IS_DEMO || showInterface) && <RightSidebar
         files={files} 
         setFiles={setFiles} 
         onFileSelect={handleFileOpen} 
         onFileEdit={handleFileEdit}
         activeFilePath={selectedFilePath} 
         onDeleteFile={deleteFile}
-      />
+      />}
 
       {previewFile && <PreviewModal file={previewFile} onClose={() => setPreviewFile(null)} />}
       {editingFile && (

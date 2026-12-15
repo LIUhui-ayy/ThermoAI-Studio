@@ -1,3 +1,5 @@
+import { IS_DEMO } from '../runtime';
+import { apiFetch } from '../runtime';
 
 import React, { useState, useEffect, useRef } from 'react';
 import { 
@@ -69,7 +71,7 @@ const Analysis: React.FC<AnalysisProps> = ({ files }) => {
 
   const handleSaveToHub = async (imgData: string, index: number) => {
     try {
-      const response = await fetch('/api/files/save', {
+      const response = await apiFetch('/api/files/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -192,7 +194,7 @@ const Analysis: React.FC<AnalysisProps> = ({ files }) => {
 
   const inspectTdb = async (path: string, content: string) => {
     try {
-      const response = await fetch('/analysis/inspect_tdb', {
+      const response = await apiFetch('/analysis/inspect_tdb', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ tdb_path: path, tdb_content: content })
@@ -234,7 +236,7 @@ const Analysis: React.FC<AnalysisProps> = ({ files }) => {
   const inspectTrace = async (path: string) => {
     setIsInspecting(true);
     try {
-      const response = await fetch('/analysis/inspect_trace', {
+      const response = await apiFetch('/analysis/inspect_trace', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ trace_path: path, calculation_type: 'trace', parameters: {} })
@@ -400,13 +402,14 @@ const Analysis: React.FC<AnalysisProps> = ({ files }) => {
   const [logContent, setLogContent] = useState<string>("");
   const [terminalLines, setTerminalLines] = useState<string[]>([]);
 
-  // Poll for logs when loading
+  // Poll for logs only when connected to the local backend.
   useEffect(() => {
+    if (IS_DEMO) return;
     let interval: NodeJS.Timeout;
     if (loading) {
       interval = setInterval(async () => {
         try {
-          const res = await fetch('/analysis/log');
+          const res = await apiFetch('/analysis/log');
           if (!res.ok) return;
           const text = await res.text();
           try {
@@ -423,7 +426,7 @@ const Analysis: React.FC<AnalysisProps> = ({ files }) => {
       }, 1000);
     } else {
       // Fetch once when not loading to get final state
-      fetch('/analysis/log')
+      apiFetch('/analysis/log')
         .then(res => {
           if (!res.ok) return null;
           return res.text();
@@ -493,7 +496,7 @@ const Analysis: React.FC<AnalysisProps> = ({ files }) => {
         }
       }
 
-      const response = await fetch('/analysis/calculate', {
+      const response = await apiFetch('/analysis/calculate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -22,3 +22,31 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local credentials, tools and Python artifacts
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.tools/
+.npm-cache/
+release/
+pnpm-workspace.yaml
+*.tmp.json
+
+# Runtime outputs and migration helpers
+*.db
+*.npy
+*.png
+*.pdf
+input-data2/
+patch_*.py
+revert_fetch.py
+update_adv_opt.py
+bun.lock
+
+# External scientific reference data: obtain separately with appropriate rights
+public/sgte.tdb

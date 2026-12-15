@@ -1,3 +1,4 @@
+import { apiFetch, getGeminiApiKey } from '../runtime';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { 
@@ -200,14 +201,14 @@ const LiteratureAgent: React.FC<LiteratureAgentProps> = ({ setFiles, state, setS
     try {
       const base64Data = await fileToBase64(state.file);
       // Create new instance of GoogleGenAI using the correct named parameter.
-      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+      const ai = new GoogleGenAI({ apiKey: getGeminiApiKey() });
       
       let systemInstruction = LITERATURE_SYSTEM_INSTRUCTION;
       let promptText = "Analyze this paper deeply. Extract textual thermodynamic values and assess literature reviews. Provide standard ESPEI JSON.";
       
       if (mode === 'tdb') {
         try {
-          const tdbPromptFile = await fetch('/sgte.tdb');
+          const tdbPromptFile = await apiFetch('/sgte.tdb');
           if (!tdbPromptFile.ok) {
             throw new Error(`Failed to load SGTE database: ${tdbPromptFile.statusText} (${tdbPromptFile.status})`);
           }

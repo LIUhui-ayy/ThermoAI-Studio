@@ -4,6 +4,52 @@
 @tailwind components;
 @tailwind utilities;
 
+.demo-notice { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 24px; border-bottom:1px solid #53331d; background:#20170f; color:#b9b0a8; font-size:11px; line-height:1.6; }
+.demo-notice strong { color:#fdba74; }
+.demo-notice > div { display:flex; gap:16px; flex-shrink:0; color:#fdba74; }
+.demo-showcase { max-width:1240px; margin:auto; padding:36px 48px 24px; background:radial-gradient(ellipse at 82% 0%, #301b0d55, transparent 50%); min-height:100%; }
+.demo-eyebrow { display:flex; align-items:center; gap:8px; color:#94a3b8; font:10px 'JetBrains Mono',monospace; letter-spacing:1.4px; }
+.demo-dot { width:6px; height:6px; background:#f97316; border-radius:50%; box-shadow:0 0 12px #f9731655; }
+.demo-step { margin-left:auto; color:#64748b; }
+.demo-hero { display:grid; grid-template-columns:1.65fr 1fr; gap:48px; align-items:center; padding:46px 0 40px; }
+.demo-kicker { color:#fb923c; font-size:10px; letter-spacing:3px; font-weight:600; margin-bottom:16px; }
+.demo-hero h1 { font-size:clamp(28px,3.7vw,48px); letter-spacing:-1.8px; line-height:1.1; color:#f1f5f9; font-weight:600; margin-bottom:18px; }
+.demo-subtitle { font-size:16px; color:#cbd5e1; line-height:1.65; max-width:540px; }
+.demo-description { font-size:12px; color:#7f8d9d; line-height:1.9; margin-top:14px; max-width:540px; }
+.demo-actions { display:flex; align-items:center; flex-wrap:wrap; gap:22px; margin-top:26px; }
+.demo-actions a,.demo-primary,.demo-secondary,.demo-download { display:inline-flex; align-items:center; gap:8px; font-size:11px; }
+.demo-actions a { color:#94a3b8; }
+.demo-primary { background:#f97316; color:#fff; font-weight:600; padding:12px 17px; }
+.demo-primary:hover { background:#ea580c; }
+.demo-workflow-card { padding:24px; border:1px solid #30343b; background:linear-gradient(140deg,#191c22,#0c1017); }
+.demo-card-label { color:#758294; font:9px 'JetBrains Mono',monospace; letter-spacing:1.5px; }
+.demo-flow-item { margin-top:22px; }
+.demo-flow-item span { display:block; color:#f97316; font:9px monospace; letter-spacing:1px; margin-bottom:7px; }
+.demo-flow-item strong { font-size:12px; color:#cbd5e1; line-height:1.7; font-weight:500; }
+.demo-flow-arrow { color:#64748b; margin-top:14px; transform:rotate(90deg); }
+.demo-workflow-card p { border-top:1px solid #30343b; padding-top:15px; margin-top:20px; font-size:10px; color:#7f8d9d; }
+.demo-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+.demo-panel { border:1px solid #28303b; background:#0d121a; padding:23px; }
+.demo-panel-title { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.demo-panel-title h2 { font-size:13px; font-weight:500; color:#e2e8f0; }
+.demo-panel-title > span { font:8px 'JetBrains Mono',monospace; letter-spacing:.6px; color:#fb923c; border:1px solid #47301f; padding:4px 6px; }
+.demo-small { color:#7f8d9d; font-size:11px; line-height:1.8; margin-top:12px; }
+.demo-steps { display:flex; flex-direction:column; gap:18px; margin:22px 0; }
+.demo-steps li { display:flex; align-items:center; gap:12px; }
+.demo-steps li > span { display:flex; align-items:center; justify-content:center; border:1px solid #334155; width:29px; height:29px; font:10px monospace; color:#64748b; flex-shrink:0; }
+.demo-steps strong { display:block; font-size:11px; color:#94a3b8; font-weight:500; }
+.demo-steps small { display:block; font-size:9px; color:#536174; margin-top:4px; }
+.demo-steps .is-active > span { border-color:#f97316; color:#fb923c; background:#f9731610; }
+.demo-steps .is-active strong { color:#e2e8f0; }
+.demo-secondary { color:#cbd5e1; padding:9px 12px; border:1px solid #334155; background:#151c27; }
+.demo-chart { width:100%; max-height:205px; margin-top:14px; }
+.demo-download { color:#94a3b8; margin-top:8px; }
+.demo-download:hover,.demo-actions a:hover { color:#fb923c; }
+.demo-footer { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; color:#536174; font-size:9px; padding-top:25px; line-height:1.7; }
+.demo-footer a { display:flex; align-items:center; gap:5px; color:#94a3b8; }
+@media(max-width:900px) { .demo-showcase { padding:26px 22px; } .demo-hero { gap:24px; padding:30px 0; } .demo-grid { grid-template-columns:1fr; } .demo-notice { padding:10px 16px; } }
+@media(max-width:650px) { .demo-hero { grid-template-columns:1fr; } .demo-showcase { padding:22px 16px; } .demo-notice { align-items:flex-start; flex-direction:column; gap:4px; } .demo-panel { padding:16px; } }
+
 @layer base {
   :root {
     --industrial-bg: #0f172a; /* Slate 900 - Selected Base */

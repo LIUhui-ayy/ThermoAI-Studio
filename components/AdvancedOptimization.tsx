@@ -1,3 +1,4 @@
+import { apiFetch } from '../runtime';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   Database, Folder, Settings, Zap, Play, FileText, CheckCircle2, 
@@ -129,7 +130,7 @@ const AdvancedOptimization: React.FC<AdvancedOptimizationProps> = ({ files, setF
     setViewMode(mode);
     try {
       const datasetContents = []; // In a real app, collect dataset JSONs here
-      const response = await fetch('/plot-property', {
+      const response = await apiFetch('/plot-property', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -168,7 +169,7 @@ const AdvancedOptimization: React.FC<AdvancedOptimizationProps> = ({ files, setF
   useEffect(() => {
     const fetchState = async () => {
       try {
-        const res = await fetch(`/stream-adv-opt?db_name=${encodeURIComponent(outDbName)}`);
+        const res = await apiFetch(`/stream-adv-opt?db_name=${encodeURIComponent(outDbName)}`);
         if (res.ok) {
           const data = await res.json();
           if (data.running) setIsOptimizing(true);
@@ -211,7 +212,7 @@ const AdvancedOptimization: React.FC<AdvancedOptimizationProps> = ({ files, setF
     setScoreLog(prev => [...prev, `[SYSTEM] Starting Multi-Objective Optimization (Writing progress to ${outDbName})...`]);
     
     try {
-      await fetch('/run-adv-opt', {
+      await apiFetch('/run-adv-opt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -251,7 +252,7 @@ const AdvancedOptimization: React.FC<AdvancedOptimizationProps> = ({ files, setF
 
   const handleStopOpt = async () => {
     try {
-      await fetch('/stop-adv-opt', { method: 'POST' });
+      await apiFetch('/stop-adv-opt', { method: 'POST' });
     } catch (e) {
       // Ignore
     }
@@ -270,7 +271,7 @@ const AdvancedOptimization: React.FC<AdvancedOptimizationProps> = ({ files, setF
       `[SYSTEM] Requesting backend to extract Best TDB to ${outTdbName}...`
     ]);
     try {
-      const res = await fetch('/extract-best-adv-opt', {
+      const res = await apiFetch('/extract-best-adv-opt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -290,7 +291,7 @@ const AdvancedOptimization: React.FC<AdvancedOptimizationProps> = ({ files, setF
   const handleCommitToHub = async (targetFolder: string) => {
     setScoreLog(prev => [...prev, `[SYSTEM] Committing results to Resource Hub (${targetFolder})...`]);
     try {
-      const res = await fetch('/commit-adv-opt', {
+      const res = await apiFetch('/commit-adv-opt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

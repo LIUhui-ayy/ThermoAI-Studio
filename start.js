@@ -1,11 +1,10 @@
-import fs from 'fs';
-fs.writeFileSync('minimal_start.log', 'Started at ' + new Date().toISOString());
 import { spawn } from 'child_process';
 
-const backend = spawn('sh', ['-c', 'pip3 install -r requirements.txt && python3 -m uvicorn bridge:app --host 0.0.0.0 --port 8081']);
-backend.stdout.pipe(process.stdout);
-backend.stderr.pipe(process.stderr);
+// Install dependencies first; see README.md. Uses the currently active Python environment.
+const backend = spawn('python', ['-m', 'uvicorn', 'bridge:app', '--host', '127.0.0.1', '--port', '8081'], { stdio: 'inherit' });
 
-const vite = spawn('npx', ['vite', '--host', '0.0.0.0', '--port', '3000']);
-vite.stdout.pipe(process.stdout);
-vite.stderr.pipe(process.stderr);
+const vite = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '3000'], { stdio: 'inherit' });
+const stop = () => { backend.kill(); vite.kill(); };
+process.on('SIGINT', stop);
+process.on('SIGTERM', stop);
+for (const child of [backend, vite]) child.on('error', error => { console.error(error.message); stop(); process.exitCode = 1; });

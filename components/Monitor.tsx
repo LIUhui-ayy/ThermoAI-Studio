@@ -1,3 +1,4 @@
+import { apiFetch, getGeminiApiKey } from '../runtime';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
   Terminal, SlidersHorizontal, Database, Target, Zap, Loader2, 
@@ -335,7 +336,7 @@ const Monitor: React.FC<MonitorProps> = ({ jobs, files, setFiles }) => {
     setIsValidating(true);
     try {
       const datasets = collectRecursiveDatasets(valDsPath || config.datasets_folder);
-      const response = await fetch('/validate-mcmc', {
+      const response = await apiFetch('/validate-mcmc', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -402,7 +403,7 @@ const Monitor: React.FC<MonitorProps> = ({ jobs, files, setFiles }) => {
       setSystemMessages(prev => [...prev, `[SYSTEM] Bayesian Refinement Initiated... Found ${datasetObjects.length} dataset records in ${config.datasets_folder}.`]);
       setExecutionLogs(prev => [...prev, `[INIT] Found ${datasetObjects.length} dataset records in ${config.datasets_folder}.`]);
       
-      const response = await fetch('/run-mcmc', {
+      const response = await apiFetch('/run-mcmc', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ tdb_content: tdbNode?.content || "", phase_model: pmNode?.content ? JSON.parse(pmNode.content) : null, datasets: datasetObjects, config: config }),
@@ -533,7 +534,7 @@ const Monitor: React.FC<MonitorProps> = ({ jobs, files, setFiles }) => {
     if (isAborting) return;
     try {
       setIsAborting(true);
-      await fetch('/abort-mcmc', { method: 'POST' });
+      await apiFetch('/abort-mcmc', { method: 'POST' });
       setSystemMessages(prev => [...prev, "[SYSTEM] Stop signal sent. Finalizing current progress..."]);
     } catch(e) {
       setIsAborting(false);
@@ -640,7 +641,7 @@ const Monitor: React.FC<MonitorProps> = ({ jobs, files, setFiles }) => {
     
     // Fetch trace.npy and prob.npy dynamically from backend to prevent SSE payload size crashes
     try {
-      const traceRes = await fetch('/download-artifact', {
+      const traceRes = await apiFetch('/download-artifact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ filepath: config.output.tracefile })
@@ -656,7 +657,7 @@ const Monitor: React.FC<MonitorProps> = ({ jobs, files, setFiles }) => {
         setSystemMessages(prev => [...prev, `[WARNING] trace file not saved: backend returned ${traceRes.status} ${errText}`]);
       }
       
-      const probRes = await fetch('/download-artifact', {
+      const probRes = await apiFetch('/download-artifact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ filepath: config.output.probfile })
@@ -745,7 +746,7 @@ const Monitor: React.FC<MonitorProps> = ({ jobs, files, setFiles }) => {
     setIsAiThinking(true);
     setActiveTab('AI');
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+      const ai = new GoogleGenAI({ apiKey: getGeminiApiKey() });
       
       const activeSources = tdbComparisonList.filter(s => s.selected);
       const tdbDetails = activeSources.map(s => {

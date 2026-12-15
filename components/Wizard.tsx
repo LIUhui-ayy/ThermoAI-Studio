@@ -1,3 +1,4 @@
+import { apiFetch } from '../runtime';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Save, Database, Play, Terminal, FileCode, Plus, 
@@ -310,7 +311,7 @@ const Wizard: React.FC<WizardProps> = ({ config, setConfig, files, setFiles }) =
       });
 
       // RESTORED: Strictly following structured payload red line
-      const response = await fetch('/run-espei', {
+      const response = await apiFetch('/run-espei', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -370,7 +371,7 @@ const Wizard: React.FC<WizardProps> = ({ config, setConfig, files, setFiles }) =
     try {
       const rawDsPath = plotSourceDsPath || (Array.isArray(config.system.datasets) ? config.system.datasets[0] : config.system.datasets as string) || "/espei_datasets";
       const datasetContents = collectFolderDatasets(rawDsPath).map(d => d.content);
-      const response = await fetch('/plot-property', {
+      const response = await apiFetch('/plot-property', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

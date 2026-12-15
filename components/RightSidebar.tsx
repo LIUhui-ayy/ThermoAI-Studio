@@ -1,3 +1,4 @@
+import { apiFetch } from '../runtime';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { FileNode } from '../types';
@@ -221,7 +222,7 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ files, setFiles, onFileSele
           currentZipFolder.file(node.name, b64Data || '', { base64: true });
         } else if (node.name.endsWith('.npy') && node.content?.startsWith('blob:')) {
           try {
-            const res = await fetch(node.content);
+            const res = await apiFetch(node.content);
             const blob = await res.blob();
             currentZipFolder.file(node.name, blob);
           } catch (e) {
